@@ -75,7 +75,7 @@ that deletes the saved pages.
 - At startup it looks for tabs that failed before the extension was running,
   but only while the browser reports being offline.
 - Copies run no scripts and make no requests.
-- Keeps 200 MB for up to 7 days, at most 15 MB a page (`LIMITS` in `src/policy.js`).
+- Keeps 1024 MiB for up to 30 days, at most 15 MiB a page (`LIMITS` in `src/policy.js`).
 
 Never saved automatically: private tabs, pages showing a password or card
 field, HTTP errors, and sites you exclude in the popup.

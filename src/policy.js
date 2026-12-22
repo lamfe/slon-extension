@@ -3,8 +3,8 @@
 const MB = 1024 * 1024;
 export const LIMITS = {
   pageBytes: 15 * MB,
-  totalBytes: 200 * MB,
-  maxAgeMs: 7 * 24 * 60 * 60 * 1000,
+  totalBytes: 1024 * MB,
+  maxAgeMs: 30 * 24 * 60 * 60 * 1000,
   recaptureMs: 2 * 60 * 1000,
 };
 
