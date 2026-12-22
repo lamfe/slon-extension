@@ -1,0 +1,20 @@
+{
+  "manifest_version": 2,
+  "name": "Slon - offline copies",
+  "version": "0.1.0",
+  "description": "Remembers the pages you visit and shows the saved copy when a tab cannot load offline. Built on SingleFile.",
+  "icons": { "96": "icon.svg" },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "slon-offline-copies@slon.invalid",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": { "required": ["none"] }
+    },
+    "gecko_android": { "strict_min_version": "128.0" }
+  },
+  "incognito": "not_allowed",
+  "permissions": ["<all_urls>", "cookies", "storage", "tabs", "unlimitedStorage", "webNavigation"],
+  "background": { "scripts": ["background.js"] },
+  "browser_action": { "default_title": "Slon", "default_icon": "icon.svg", "default_popup": "popup.html" },
+  "content_security_policy": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; media-src data:; object-src 'none'; frame-src 'none'; connect-src 'none'; form-action 'none'"
+}

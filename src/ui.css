@@ -1,0 +1,17 @@
+:root { color-scheme: light dark; font: 15px/1.4 system-ui, sans-serif; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+button { font: inherit; min-height: 40px; padding: 6px 12px; border: 1px solid #8886; border-radius: 8px; background: #8882; color: inherit; }
+.viewer { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.viewer header { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 6px 12px; background: #3b6ea5; color: #fff; }
+.viewer header span { display: block; font-size: 12px; overflow-wrap: anywhere; }
+.viewer iframe { flex: 1; width: 100%; border: 0; background: #fff; color-scheme: light; }
+.popup { padding: 12px 16px; min-width: 300px; max-width: 600px; }
+.popup h1 { font-size: 20px; margin: 0 0 8px; }
+.popup h2 { font-size: 15px; }
+.popup label { display: flex; gap: 8px; align-items: center; min-height: 40px; }
+.popup section { display: flex; flex-wrap: wrap; gap: 8px; }
+.popup ul { list-style: none; padding: 0; }
+.popup li { display: flex; gap: 6px; margin-bottom: 6px; }
+.popup .copy { flex: 1; text-align: start; overflow-wrap: anywhere; }
+.popup small { display: block; opacity: .7; }
