@@ -13,7 +13,8 @@ saved with [SingleFile](https://github.com/gildas-lormeau/SingleFile)'s engine.
 It needs Firefox 128 or newer, or a browser based on it. Chrome and other
 Chromium browsers are not supported.
 
-Status: prototype. Tested in desktop Firefox; **not yet tested on Android**.
+Status: prototype. Tested in desktop Firefox and in WebLibre 0.40.0 on an
+Android 15 emulator.
 
 ## Before a flight
 
@@ -66,6 +67,25 @@ that deletes the saved pages.
     npm run build          # dist/slon.xpi (unsigned)
     npm test               # unit tests
     npm run test:browser   # end to end, needs firefox, python3 and openssl
+    npm run test:android   # the killed-app test, needs an emulator (below)
+
+### Emulator setup
+
+    sdkmanager "platform-tools" "system-images;android-35;default;x86_64"
+    avdmanager create avd -n slon -k "system-images;android-35;default;x86_64" -d pixel_6
+    emulator -avd slon &
+    adb install app-stable-x86_64-release.apk    # from WebLibre's releases
+    adb push dist/slon.xpi /sdcard/Download/
+
+In WebLibre, finish the welcome screens, turn on "Allow unsigned extensions" in
+the Extensions settings and install the file. Close WebLibre, then save the
+state the test starts from:
+
+    adb emu avd snapshot save ready
+
+The test loads that snapshot before and after, so other changes on the emulator
+are lost. It tests the Slon inside the snapshot: after a rebuild, install the
+new file and save the snapshot again.
 
 ## What it does
 
