@@ -67,25 +67,32 @@ that deletes the saved pages.
     npm run build          # dist/slon.xpi (unsigned)
     npm test               # unit tests
     npm run test:browser   # end to end, needs firefox, python3 and openssl
-    npm run test:android   # the killed-app test, needs an emulator (below)
+    npm run test:android   # the killed-app test in WebLibre, see below
 
-### Emulator setup
+### The Android test
 
-    sdkmanager "platform-tools" "system-images;android-35;default;x86_64"
-    avdmanager create avd -n slon -k "system-images;android-35;default;x86_64" -d pixel_6
-    emulator -avd slon &
-    adb install app-stable-x86_64-release.apk    # from WebLibre's releases
-    adb push dist/slon.xpi /sdcard/Download/
+`npm run test:android` sets everything up itself: it creates an emulator named
+`slon-test`, downloads WebLibre, goes through its welcome screens and installs
+the current build. The result is kept as a snapshot until Slon changes. Your
+own emulators and devices are not touched.
 
-In WebLibre, finish the welcome screens, turn on "Allow unsigned extensions" in
-the Extensions settings and install the file. Close WebLibre, then save the
-state the test starts from:
+You need:
 
-    adb emu avd snapshot save ready
+- Linux or macOS with hardware virtualization (KVM on Linux), Python 3.11 or newer
+  and Java 17 or newer
+- the Android SDK with its command-line tools, and `ANDROID_HOME` pointing to it
+- about 10 GB of disk space, and 4 GB of free memory
 
-The test loads that snapshot before and after, so other changes on the emulator
-are lost. It tests the Slon inside the snapshot: after a rebuild, install the
-new file and save the snapshot again.
+Missing SDK packages are installed on the first run, which asks you to accept
+Google's licenses. The setup also accepts WebLibre's
+[EULA and privacy policy](https://github.com/FaFre/WebLibre/tree/v0.40.0/apps/weblibre/assets/legal) for you, so read them first.
+
+To watch it: `npm run test:android -- --show`. After a failure, look at the
+screenshots and `emulator.log` in `.android/`. To remove everything, delete
+that folder and run `avdmanager delete avd -n slon-test`.
+
+The test is tied to one WebLibre version, because it follows its screens. To
+move to another, change `WEBLIBRE` and `APKS` in `test/android_emulator.py`.
 
 ## What it does
 
