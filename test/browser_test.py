@@ -121,6 +121,8 @@ class Firefox:
         wrapped = ("const done = arguments[arguments.length - 1]; const args = [...arguments].slice(0, -1);"
                    f"(async () => {{ {script} }})().then(v => done({{v}}), e => done({{e: String(e)}}));")
         value = self.call("WebDriver:ExecuteAsyncScript", {"script": wrapped, "args": list(args), "newSandbox": True})["value"]
+        if value is None:  # the page was replaced while the script ran
+            return None
         if "e" in value:
             raise RuntimeError(value["e"])
         return value.get("v")
@@ -325,6 +327,44 @@ def safety(t):
     t.check("an excluded site is not saved", firefox.saved() == {})
 
 
+def settings(t):
+    firefox, site = t.firefox, t.site
+    t.save(site.url("/article"))
+    t.save(site.url("/next"))
+    firefox.load(EXT + "options.html")
+    text = lambda: firefox.run("return document.body?.innerText") or ""  # nothing while it loads
+    until(lambda: "used by 2 pages" in text(), 10, "the settings page")
+    t.check("usage is shown", "of 1024 MB used by 2 pages" in text())
+    t.check("pages are grouped by site", firefox.run("return document.querySelectorAll('details').length") == 1)
+    firefox.run("document.querySelector('summary').click()")
+    until(lambda: "Slony v Africe" in text(), 5, "the site's pages")
+    t.check("a site lists its pages", firefox.run("return document.querySelectorAll('.copy').length") == 2)
+    firefox.screenshot(ROOT / "dist/settings.png")
+
+    search = "const f = document.getElementById('filter'); f.value = args[0]; f.dispatchEvent(new Event('input'));"
+    firefox.run(search, "slony")
+    t.check("search narrows the list", firefox.run("return document.querySelectorAll('.copy').length") == 1)
+    firefox.run(search, "")
+    firefox.run("document.querySelector('[aria-label=\"Delete Slony v Africe\"]').click()")
+    until(lambda: "used by 1 page" in text() and "used by 1 pages" not in text(), 5, "the page to be deleted")
+    t.check("one page can be deleted", list(firefox.saved()) == [site.url("/next")])
+
+    clear = "document.getElementById('clear').click()"
+    firefox.run(clear)
+    time.sleep(0.5)
+    t.check("one tap does not delete everything", len(firefox.saved()) == 1)
+    firefox.run(clear)
+    until(lambda: "Nothing saved yet" in text(), 5, "the list to be empty")
+    t.check("a second tap deletes everything", firefox.saved() == {} and "0 MB of" in text())
+
+    firefox.send("exclude", host="bank.test")
+    firefox.load(EXT + "options.html?again")
+    until(lambda: "bank.test" in text(), 10, "the excluded site")
+    firefox.run("document.querySelector('#hosts button').click()")
+    until(lambda: "bank.test" not in text(), 5, "the site to be allowed")
+    t.check("an excluded site can be allowed again", json.loads(firefox.send("state"))["excludedHosts"] == [])
+
+
 def run(scenario):
     t = Scenario(scenario.__name__)
     try:
@@ -339,8 +379,8 @@ def run(scenario):
 
 
 if __name__ == "__main__":
-    chosen = [f for f in (saving, showing, startup, safety) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]
-    with ThreadPoolExecutor(4) as pool:
+    chosen = [f for f in (saving, showing, startup, safety, settings) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]
+    with ThreadPoolExecutor(5) as pool:
         results = list(pool.map(run, chosen))
     print(f"{sum(r or 0 for r in results)} checks passed, {results.count(None)} of {len(results)} scenarios failed")
     sys.exit(None in results)

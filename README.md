@@ -103,6 +103,8 @@ move to another, change `WEBLIBRE` and `APKS` in `test/android_emulator.py`.
   but only while the browser reports being offline.
 - Copies run no scripts and make no requests.
 - Keeps 1024 MiB for up to 30 days, at most 15 MiB a page (`LIMITS` in `src/policy.js`).
+- Its settings page shows the space used and lists the saved pages by site. You
+  can search them, open them, and delete a page, a site or everything.
 
 Never saved automatically: private tabs, pages showing a password or card
 field, HTTP errors, and sites you exclude in the popup.
@@ -113,7 +115,7 @@ field, HTTP errors, and sites you exclude in the popup.
   container a tab is in, so the same address open in two containers shares one
   copy, and isolated tabs may be saved like regular ones.
 - Copies are plain, unencrypted files in the browser profile. "Delete browsing
-  data" does not remove them; the popup does.
+  data" does not remove them; Slon's settings do.
 - Everything except the exclusions above is saved, including logged-in pages.
 - Images not yet scrolled into view, embedded frames, video and audio are missing.
 - The address bar shows the extension's address, and Back goes through the failed page.

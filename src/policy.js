@@ -76,3 +76,22 @@ export function selectEvictions(copies, now, limits = LIMITS) {
   }
   return evict;
 }
+
+/** Copies grouped by site: the largest site first, each with its newest copy first. */
+export function groupBySite(copies) {
+  const sites = new Map();
+  for (const copy of [...copies].sort((a, b) => b.savedAt - a.savedAt)) {
+    const host = parseWebUrl(copy.url).hostname;
+    if (!sites.has(host)) sites.set(host, { host, bytes: 0, copies: [] });
+    const site = sites.get(host);
+    site.bytes += copy.bytes;
+    site.copies.push(copy);
+  }
+  return [...sites.values()].sort((a, b) => b.bytes - a.bytes);
+}
+
+export function formatBytes(bytes) {
+  if (bytes === 0) return "0 MB";
+  const megabytes = bytes / MB;
+  return megabytes < 0.1 ? "under 0.1 MB" : `${megabytes.toFixed(megabytes < 100 ? 1 : 0)} MB`;
+}

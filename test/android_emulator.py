@@ -3,7 +3,7 @@
 Everything is prepared from scratch the first time and kept as a snapshot, one
 per Slon build. Other emulators and devices are left alone.
 """
-import hashlib, os, platform, re, shutil, socket, struct, subprocess, sys, time, urllib.request
+import hashlib, os, platform, re, shutil, signal, socket, struct, subprocess, sys, time, urllib.request
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -78,6 +78,8 @@ class Emulator:
 
     def __enter__(self):
         CACHE.mkdir(exist_ok=True)
+        # Being told to stop must not leave the emulator running.
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit("stopped"))
         try:
             self._install_packages()
             self._create_avd()
@@ -209,7 +211,7 @@ class Emulator:
             elements = self.elements()
             height = max((box[3] for *_, box in elements), default=0)
             bar = [box for _, clickable, box in elements if clickable and box[2] - box[0] < 200
-                   and (box[1] > height * 0.85 if edge == "bottom" else box[3] < height * 0.1)]
+                   and (box[1] > height * 0.85 if edge == "bottom" else box[3] < height * 0.15)]
             return max(bar, key=lambda box: box[2], default=None)
 
         self._tap(until(find, 20, f"the button in the {edge} corner"))

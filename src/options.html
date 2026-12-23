@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slon settings</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+<h1>Slon settings</h1>
+<label><input type="checkbox" id="auto"> Save pages automatically</label>
+<p id="message" role="status"></p>
+
+<h2>Storage</h2>
+<p id="usage"></p>
+<meter id="meter" min="0" aria-labelledby="usage"></meter>
+<p class="note" id="limits"></p>
+<button id="clear">Delete all saved pages</button>
+
+<h2>Saved pages</h2>
+<input type="search" id="filter" placeholder="Search saved pages" aria-label="Search saved pages">
+<p id="empty"></p>
+<div id="sites"></div>
+
+<section id="excluded">
+  <h2>Sites never saved</h2>
+  <ul id="hosts"></ul>
+</section>
+<script type="module" src="options.js"></script>
+</body>
+</html>

@@ -27,8 +27,8 @@ const dropUnused = {
 const common = { bundle: true, outdir: out, target: "firefox128", charset: "utf8", legalComments: "eof" };
 await Promise.all([
   build({ ...common, format: "iife", plugins: [dropUnused], entryPoints: ["src/background.js", "src/capture.js"] }),
-  build({ ...common, format: "esm", entryPoints: ["src/viewer.js", "src/popup.js"] }),
-  ...["manifest.json", "icon.svg", "ui.css", "viewer.html", "popup.html"].map((file) => cp(`src/${file}`, `${out}/${file}`)),
+  build({ ...common, format: "esm", entryPoints: ["src/viewer.js", "src/popup.js", "src/options.js"] }),
+  ...["manifest.json", "icon.svg", "ui.css", "viewer.html", "popup.html", "options.html"].map((file) => cp(`src/${file}`, `${out}/${file}`)),
   cp("LICENSE", `${out}/LICENSE`),
 ]);
 const files = (await readdir(out)).sort();

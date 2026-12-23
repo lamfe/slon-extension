@@ -57,3 +57,9 @@ export async function remove(keys) {
     }
   });
 }
+
+export const clear = () =>
+  transact("readwrite", (meta, content) => {
+    meta.clear();
+    content.clear();
+  });

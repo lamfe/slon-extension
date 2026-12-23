@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { copyKey, isExcluded, isNetworkError, lookupKeys, selectEvictions } from "../src/policy.js";
+import { copyKey, formatBytes, groupBySite, isExcluded, isNetworkError, lookupKeys, selectEvictions } from "../src/policy.js";
 
 test("only network failures may show a copy", () => {
   assert.ok(isNetworkError(`Error code ${0x804b0010}`)); // offline
@@ -38,4 +38,18 @@ test("eviction drops expired copies, then the oldest", () => {
   ];
   assert.deepEqual(selectEvictions(copies, 100, { maxAgeMs: 50, totalBytes: 100 }).sort(), ["expired", "old"]);
   assert.deepEqual(selectEvictions(copies.slice(1), 100, { maxAgeMs: 50, totalBytes: 200 }), []);
+});
+
+test("copies are grouped by site, largest first", () => {
+  const copy = (url, savedAt, bytes) => ({ url, savedAt, bytes });
+  const sites = groupBySite([copy("https://a.test/1", 1, 10), copy("https://b.test/", 2, 50), copy("https://a.test/2", 3, 20)]);
+  assert.deepEqual(sites.map(({ host, bytes }) => [host, bytes]), [["b.test", 50], ["a.test", 30]]);
+  assert.deepEqual(sites[1].copies.map(({ url }) => url), ["https://a.test/2", "https://a.test/1"]);
+});
+
+test("sizes are readable", () => {
+  assert.equal(formatBytes(0), "0 MB");
+  assert.equal(formatBytes(2000), "under 0.1 MB");
+  assert.equal(formatBytes(3.6 * 1024 * 1024), "3.6 MB");
+  assert.equal(formatBytes(1024 * 1024 * 1024), "1024 MB");
 });

@@ -172,6 +172,7 @@ const handlers = {
     await browser.storage.local.set({ excludedHosts: excludedHosts.filter((entry) => entry !== host) });
   },
   remove: ({ keys }) => store.remove(keys),
+  clear: () => store.clear(),
   open: ({ key }) => browser.tabs.create({ url: `${VIEWER}?key=${encodeURIComponent(key)}` }).then(() => {}),
   // Asked for by the viewer instead of read there: in a container tab the
   // viewer would see a different, empty database.
